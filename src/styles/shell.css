@@ -1,0 +1,85 @@
+/* ============================================================================
+ * shell.css —— Vue 外壳专用样式（布局与组件样式仍在 legacy/css 下）
+ * ==========================================================================*/
+
+#app {
+  height: 100dvh;
+}
+
+.ws-view-host {
+  display: block;
+  min-height: 100%;
+}
+
+/* #view 由 Vue 渲染，旧版样式依赖的滚动容器 */
+#view.view {
+  padding: var(--pad, 22px) var(--pad-lg, 28px);
+}
+
+/* 顶部“服务端模式 / 本机模式”小标签 */
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--panel);
+  white-space: nowrap;
+}
+
+.top-actions .ic-wrap {
+  display: inline-flex;
+}
+
+/* 刷新按钮旋转 */
+.icon-btn.spinning .ic-wrap {
+  animation: ws-spin 0.5s linear;
+}
+
+@keyframes ws-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 命令面板条目主文 */
+.cmdk-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+  text-align: left;
+}
+
+.cmdk-main strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.cmdk-empty {
+  padding: 26px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 访客页在 Vue 下的整体居中 */
+.ws-guest {
+  min-height: 100dvh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 20px 60px;
+  overflow-y: auto;
+}
+
+.ws-guest .guest-wrap {
+  width: min(1080px, 100%);
+}
+
+/* 移动端：顶栏隐藏面包屑，给搜索让位 */
+@media (max-width: 820px) {
+  .topbar .crumbs { display: none; }
+}

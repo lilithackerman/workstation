@@ -1,0 +1,640 @@
+/* ============================================================
+ * 像素工作台 · 速记 / 工具箱 模块样式
+ * 依赖 app.css 的设计令牌，只在此文件中使用变量着色
+ * ============================================================ */
+
+/* ---------- 通用：页面标题图标尺寸 ---------- */
+.page-head h1 > .ic-wrap {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+/* ============================================================
+ * 速记
+ * ============================================================ */
+.nt-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+/* ---------- 左侧列表 ---------- */
+.nt-side {
+  min-width: 0;
+}
+
+.nt-side-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 12px 13px;
+}
+
+.nt-side .search-box {
+  width: 100%;
+}
+
+.nt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: min(58vh, 620px);
+  padding: 2px;
+  margin: -2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nt-list .empty {
+  padding: 26px 10px;
+}
+
+.nt-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s var(--ease), border-color .14s var(--ease), color .14s var(--ease);
+}
+
+.nt-item:hover {
+  background: var(--panel-hover);
+}
+
+.nt-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.nt-item.active {
+  border-color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+
+.nt-item.active .nt-item-text {
+  color: var(--text);
+}
+
+.nt-item-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.nt-item-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--faint);
+}
+
+.nt-item-pin {
+  display: inline-flex;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  color: var(--warn);
+}
+
+.nt-item-pin .ic-wrap {
+  width: 11px;
+  height: 11px;
+}
+
+.nt-item-time {
+  margin-left: auto;
+}
+
+/* ---------- 右侧编辑器 ---------- */
+.nt-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 560px;
+}
+
+.nt-main-head {
+  flex-wrap: wrap;
+}
+
+.nt-main-head .spacer {
+  flex: 1;
+}
+
+.nt-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.nt-dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.nt-status.saving {
+  color: var(--warn);
+}
+
+.nt-status.saving .nt-dot {
+  background: var(--warn);
+  animation: nt-pulse 1s ease-in-out infinite;
+}
+
+.nt-status.saved {
+  color: var(--ok);
+}
+
+.nt-status.saved .nt-dot {
+  background: var(--ok);
+}
+
+@keyframes nt-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .32; }
+}
+
+.nt-pin-btn.active,
+.nt-pin-btn.active:hover {
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-color: transparent;
+}
+
+.icon-btn.nt-danger:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: transparent;
+}
+
+.nt-editor-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px 16px 0;
+}
+
+.nt-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 320px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.75;
+  tab-size: 2;
+  resize: vertical;
+  outline: none;
+  transition: border-color .16s var(--ease), box-shadow .16s var(--ease);
+}
+
+.nt-textarea::placeholder {
+  color: var(--faint);
+}
+
+.nt-textarea:focus {
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.nt-textarea[readonly] {
+  background: var(--panel-hover);
+  color: var(--text-2);
+  cursor: default;
+}
+
+.nt-editor-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px 12px;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.nt-editor-empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 10px 16px;
+}
+
+.nt-editor-empty .empty {
+  padding: 34px 18px;
+}
+
+.nt-main-foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px 11px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.nt-main-foot .ic-wrap {
+  width: 13px;
+  height: 13px;
+}
+
+/* ============================================================
+ * 工具箱
+ * ============================================================ */
+.tl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+.tl-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.tl-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.tl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tl-row .input {
+  flex: 1;
+  min-width: 140px;
+}
+
+.tl-out-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tl-meta {
+  flex: 1;
+  min-width: 0;
+  min-height: 16px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.tl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tl-out {
+  margin: 0;
+  padding: 10px 12px;
+  min-height: 78px;
+  max-height: 220px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tl-out:empty::before {
+  content: "输出结果会显示在这里";
+  color: var(--faint);
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+.tl-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--danger-soft);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--danger);
+  word-break: break-word;
+}
+
+.tl-err .ic-wrap {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: 1px;
+}
+
+.tl-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tl-kv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tl-k {
+  flex: 0 0 64px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.tl-v {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-2);
+  word-break: break-all;
+}
+
+.tl-copy {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.tl-copy .ic-wrap {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- 颜色工具 ---------- */
+.tl-color-swatch {
+  display: grid;
+  place-items: center;
+  height: 76px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+
+.tl-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tl-color-input {
+  flex: none;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  cursor: pointer;
+}
+
+.tl-color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.tl-color-input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 8px;
+}
+
+.tl-color-input::-moz-color-swatch {
+  border: 0;
+  border-radius: 8px;
+}
+
+.tl-color-row .input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.input.invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.tl-contrast {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tl-contrast-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--panel-hover);
+}
+
+.tl-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.tl-contrast-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.tl-contrast-info span {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tl-contrast-info b {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tl-contrast-item .badge {
+  flex: none;
+}
+
+/* ---------- 文本处理 ---------- */
+.tl-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tl-stat {
+  min-width: 0;
+  padding: 8px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--panel-hover);
+  text-align: center;
+}
+
+.tl-stat b {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-stat span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.tl-ta {
+  min-height: 118px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.tl-json-out {
+  min-height: 96px;
+  max-height: 260px;
+}
+
+.tl-hint {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+/* ============================================================
+ * 响应式
+ * ============================================================ */
+@media (max-width: 900px) {
+  .nt-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .nt-list {
+    max-height: 280px;
+  }
+
+  .nt-main {
+    min-height: 0;
+  }
+
+  .tl-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .nt-side-body {
+    padding: 10px;
+  }
+
+  .nt-editor-body {
+    padding: 10px 12px 0;
+  }
+
+  .nt-textarea {
+    min-height: 240px;
+    font-size: 12px;
+  }
+
+  .nt-editor-foot {
+    gap: 6px;
+  }
+
+  .nt-main-foot {
+    padding: 8px 12px 10px;
+  }
+
+  .page-head h1 > .ic-wrap {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tl-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tl-contrast {
+    grid-template-columns: 1fr;
+  }
+
+  .tl-k {
+    flex-basis: 58px;
+  }
+
+  .tl-color-swatch {
+    height: 64px;
+  }
+}
