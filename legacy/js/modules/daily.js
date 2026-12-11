@@ -230,8 +230,18 @@
     });
     WS.ui.delegate(view, "[data-di-del]", "click", function (e, btn) {
       var id = btn.getAttribute("data-di-del");
-      store.removeDailyItem(day, id);
-      ui.toast("已删除这条任务", "info");
+      var log0 = store.dailyLog(day, false) || { items: [] };
+      var item = (log0.items || []).filter(function (x) { return x.id === id; })[0];
+      ui.confirm({
+        title: "删除这条每日任务？",
+        message: "「" + ((item && item.text) || "这条任务") + "」会从这一天移除，操作会写入审计日志。",
+        okText: "删除",
+        danger: true
+      }).then(function (yes) {
+        if (!yes) return;
+        store.removeDailyItem(day, id);
+        ui.toast("已删除这条任务", "info");
+      });
     });
 
     WS.ui.delegate(view, "[data-hb-id]", "click", function (e, btn) {

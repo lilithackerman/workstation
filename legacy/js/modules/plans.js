@@ -531,14 +531,35 @@
         store.commit("plan-status");
       } },
       { text: "删除企划", icon: "trash", danger: true, onClick: function () {
-        ui.confirm({ title: "删除企划", message: "将删除「" + p.short + "」及其关联任务，操作会记录到审计日志。", okText: "删除", danger: true }).then(function (ok) {
-          if (!ok) return;
-          var s = store.state;
-          s.plans = s.plans.filter(function (x) { return x.id !== id; });
-          s.tasks.forEach(function (t) { if (t.planId === id) t.planId = null; });
-          store.addAudit("删除企划", p.short, "delete");
-          store.commit("plan-delete");
-          ui.toast("已删除企划", "info");
+        var inServer = !!(WS.api && WS.api.mode === "server");
+        var body = '<p style="margin:0 0 10px">将删除「' + esc(p.short) + '」及其关联任务（任务会保留，只解除关联），操作会记录到审计日志。</p>' +
+          (inServer
+            ? '<label class="checkbox"><input type="checkbox" id="purgeDocs" checked> <span>同时删除文档目录 content/plans/' + esc(p.id) + '/（不可恢复）</span></label>'
+            : '');
+        ui.modal({
+          title: "删除企划",
+          narrow: true,
+          body: body,
+          actions: [
+            { label: "取消", kind: "ghost" },
+            { label: "删除", kind: "danger", onClick: function () {
+              var cb = document.getElementById("purgeDocs");
+              var purge = !!(cb && cb.checked);
+              var s = store.state;
+              s.plans = s.plans.filter(function (x) { return x.id !== id; });
+              s.tasks.forEach(function (t) { if (t.planId === id) t.planId = null; });
+              store.addAudit("删除企划", p.short, "delete");
+              store.commit("plan-delete");
+              ui.toast("已删除企划", "info");
+              if (purge && inServer) {
+                WS.api.planDocsPurge(id).then(function (r) {
+                  ui.toast("已删除文档目录（" + ((r && r.removed) || 0) + " 个文件）", "ok");
+                }).catch(function (err) {
+                  ui.toast("企划已删除，但文档目录清理失败：" + (err && err.message ? err.message : err), "warn");
+                });
+              }
+            } }
+          ]
         });
       } }
     ]);

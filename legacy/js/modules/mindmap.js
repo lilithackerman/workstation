@@ -886,13 +886,27 @@
     if (!n || !Array.isArray(n.relations)) return;
     var i = parseInt(index, 10);
     if (isNaN(i) || !n.relations[i]) return;
-    var rel = n.relations.splice(i, 1)[0];
-    var target = rel ? byId(rel.to) : null;
-    store.addAudit("删除关系", (n.title || "词条") + " → " + (target ? target.title || "词条" : "词条"), "update");
-    store.saveSoon();
-    paintEdges();
-    paintDetail();
-    ui.toast("关系已删除", "ok");
+    var rel0 = n.relations[i];
+    var target0 = rel0 ? byId(rel0.to) : null;
+    ui.confirm({
+      title: "删除这条关系？",
+      message: "「" + (n.title || "词条") + "」与「" + (target0 ? target0.title || "词条" : "词条") + "」之间的连线会被删除，两个词条本身保留。",
+      okText: "删除",
+      danger: true
+    }).then(function (yes) {
+      if (!yes) return;
+      var n2 = byId(uiState().mmSelected);
+      if (!n2 || !Array.isArray(n2.relations)) return;
+      var i2 = parseInt(index, 10);
+      if (isNaN(i2) || !n2.relations[i2]) return;
+      var rel = n2.relations.splice(i2, 1)[0];
+      var target = rel ? byId(rel.to) : null;
+      store.addAudit("删除关系", (n2.title || "词条") + " → " + (target ? target.title || "词条" : "词条"), "update");
+      store.saveSoon();
+      paintEdges();
+      paintDetail();
+      ui.toast("关系已删除", "ok");
+    });
   }
 
   function pickColor(color) {

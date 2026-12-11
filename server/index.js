@@ -563,6 +563,64 @@ async function handleApi(req, res, url) {
     });
   }
 
+  /* 素材删除：删除 uploads/ 下的真实文件 */
+  if (p === "/api/media" && req.method === "DELETE") {
+    const rel = String(url.searchParams.get("url") || "");
+    if (!/^\/uploads\/[^?]*$/.test(rel) || rel.indexOf("..") !== -1) {
+      return json(res, 400, { error: "bad_request", message: "只允许删除 uploads/ 下的文件" });
+    }
+    const file = safeJoin(ROOT, rel.replace(/^\//, ""));
+    if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      return json(res, 404, { error: "not_found", message: "文件不存在（可能已被删除）" });
+    }
+    const size = fs.statSync(file).size;
+    fs.unlinkSync(file);
+    try {
+      const parent = path.dirname(file);
+      if (parent !== UPLOAD_DIR && fs.readdirSync(parent).length === 0) fs.rmdirSync(parent);
+    } catch (e) {}
+    console.log("[media] 已删除", rel, size + "B");
+    return json(res, 200, { ok: true, url: rel, freed: size });
+  }
+
+  /* 清理孤儿素材文件：uploads/ 中真实存在、但 state.media 未引用 */
+  if (p === "/api/media/cleanup" && req.method === "POST") {
+    const state = db.state || {};
+    const refs = new Set();
+    (Array.isArray(state.media) ? state.media : []).forEach(function (m) {
+      if (m && typeof m.url === "string" && m.url.indexOf("/uploads/") === 0) refs.add(m.url);
+      if (m && typeof m.path === "string" && m.path) refs.add("/" + m.path.replace(/^\//, ""));
+    });
+    const removed = [];
+    let freed = 0, scanned = 0;
+    (function walk(dir) {
+      if (!fs.existsSync(dir)) return;
+      fs.readdirSync(dir).forEach(function (name) {
+        const full = path.join(dir, name);
+        const st = fs.statSync(full);
+        if (st.isDirectory()) { walk(full); return; }
+        scanned++;
+        const relUrl = "/" + path.relative(ROOT, full).split(path.sep).join("/");
+        if (!refs.has(relUrl)) {
+          freed += st.size;
+          try { fs.unlinkSync(full); removed.push(relUrl); } catch (e) {}
+        }
+      });
+    })(UPLOAD_DIR);
+    (function prune(dir) {
+      if (!fs.existsSync(dir)) return;
+      fs.readdirSync(dir).forEach(function (name) {
+        const full = path.join(dir, name);
+        if (fs.statSync(full).isDirectory()) {
+          prune(full);
+          try { if (fs.readdirSync(full).length === 0) fs.rmdirSync(full); } catch (e) {}
+        }
+      });
+    })(UPLOAD_DIR);
+    console.log("[media] 清理孤儿文件", removed.length + " 个", freed + "B");
+    return json(res, 200, { ok: true, scanned: scanned, deleted: removed.length, freed: freed, files: removed.slice(0, 50) });
+  }
+
   /* 知识库文章写入：创建 / 编辑 / 删除，落盘 content/articles/<slug>.md */
   if (p === "/api/articles" && req.method === "POST") {
     const body = JSON.parse((await readBody(req, DOC_MAX_CHARS * 3)) || "{}");
@@ -630,6 +688,22 @@ async function handleApi(req, res, url) {
     return json(res, 200, { ok: true, article: getArticle(slug, true) });
   }
 
+  /* 删除企划文档目录：DELETE /api/plans/:planId/docs-dir */
+  if (/^\/api\/plans\/[^/]+\/docs-dir$/.test(p) && req.method === "DELETE") {
+    const rawId = p.slice("/api/plans/".length, -"/docs-dir".length);
+    let planId = "";
+    try { planId = decodeURIComponent(rawId); } catch (e) { return json(res, 400, { error: "bad_request" }); }
+    if (!safePart(planId)) return json(res, 400, { error: "bad_request", message: "企划 ID 不合法" });
+    const dir = path.join(plansBase(), planId);
+    let count = 0;
+    if (fs.existsSync(dir)) {
+      count = fs.readdirSync(dir).filter(function (f) { return fs.statSync(path.join(dir, f)).isFile(); }).length;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+    console.log("[plan-docs] 已删除文档目录 content/plans/" + planId + "（" + count + " 个文件）");
+    return json(res, 200, { ok: true, planId: planId, removed: count, dir: "content/plans/" + planId });
+  }
+
   /* 企划文档写入：POST /api/plans/:planId/docs、PUT/DELETE /api/plans/:planId/docs/:docId */
   if (/^\/api\/plans\/[^/]+\/docs(\/.*)?$/.test(p) && (req.method === "POST" || req.method === "PUT" || req.method === "DELETE")) {
     const rest = p.slice("/api/plans/".length);
@@ -648,6 +722,7 @@ async function handleApi(req, res, url) {
       const full = docId ? safeJoin(dir, docId) : null;
       if (!full || !fs.existsSync(full) || !/\.(md|markdown)$/i.test(full)) return json(res, 404, { error: "not_found", message: "文档不存在" });
       fs.unlinkSync(full);
+      try { if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir); } catch (e) {}
       console.log("[plan-docs] 已删除 content/plans/" + planId + "/" + docId);
       return json(res, 200, { ok: true, planId: planId, docId: docId });
     }

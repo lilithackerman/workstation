@@ -243,6 +243,10 @@
       '<p class="muted" style="font-size:12px">选择此前导出的 JSON 文件，将覆盖当前本机数据。</p>' +
       '<label class="btn ghost" style="cursor:pointer">' + ui.icon("upload") + '选择备份文件<input type="file" accept="application/json,.json" data-import hidden></label>' +
       '<div class="callout warn" style="margin-top:12px">' + ui.icon("alert-triangle") + "<div>导入会覆盖现有数据，建议先导出备份。</div></div></div></section>" +
+      '<section class="card"><div class="card-head"><h3>' + ui.icon("trash") + ' 文件清理</h3></div><div class="card-body">' +
+      '<p class="muted" style="font-size:12px">服务端模式下，若素材只删了索引，uploads/ 里可能留下孤儿文件。这里扫描目录并删除没有被素材库引用的文件。</p>' +
+      '<button type="button" class="btn ghost" data-orphan-clean>' + ui.icon("refresh") + ' 清理孤儿文件</button>' +
+      '<div class="kv-list" style="margin-top:12px"><div class="kv"><span>适用范围</span><b>仅服务端模式</b></div></div></div></section>' +
       '<section class="card span-2 danger-zone"><div class="card-head"><h3>' + ui.icon("trash") + " 重置</h3></div><div class=\"card-body\">" +
       '<p class="muted" style="font-size:12px">恢复演示种子数据，清除你在本机做出的一切修改。</p>' +
       '<button type="button" class="btn danger" data-reset>' + ui.icon("refresh") + "恢复默认数据</button>" +
@@ -415,6 +419,24 @@
       var i = +el.getAttribute("data-wc-down");
       var a = s.settings.dashboardWidgets;
       if (i < a.length - 1) { var t = a[i + 1]; a[i + 1] = a[i]; a[i] = t; save("order"); render(view); }
+    });
+    ui.delegate(view, "[data-orphan-clean]", "click", function () {
+      if (!(WS.api && WS.api.mode === "server")) { ui.toast("仅在服务端模式下可清理文件", "warn"); return; }
+      ui.confirm({
+        title: "清理孤儿文件",
+        message: "将扫描 uploads/ 并删除没有被素材库引用的文件，是否继续？",
+        okText: "开始清理",
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        WS.api.mediaCleanup().then(function (r) {
+          var n = (r && r.deleted) || 0;
+          var kb = Math.max(0, Math.round(((r && r.freed) || 0) / 1024));
+          ui.toast("清理完成：删除 " + n + " 个文件，释放 " + kb + " KB", n ? "ok" : "info");
+        }).catch(function (err) {
+          ui.toast("清理失败：" + (err && err.message ? err.message : err), "error");
+        });
+      });
     });
     ui.delegate(view, "[data-reset]", "click", function () {
       ui.confirm({ title: "恢复默认数据", message: "所有修改（企划、任务、知识库、设置）都会被清除，恢复为初始演示数据。此操作不可撤销。", okText: "恢复默认", danger: true }).then(function (ok) {

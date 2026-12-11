@@ -604,10 +604,19 @@
     var s = SUI();
     if (!s.wfEdgeSel) { ui.toast("先在画布上点选一条连线", "warn"); return; }
     var id = s.wfEdgeSel;
-    s.wfEdgeSel = null;
-    saveUi();
-    store.deleteWfEdge(wf.id, id);
-    ui.toast("已删除连线", "info");
+    ui.confirm({
+      title: "删除这条连线？",
+      message: "连线会从当前图中移除，节点本身保留。",
+      okText: "删除",
+      danger: true
+    }).then(function (yes) {
+      if (!yes) return;
+      var s2 = SUI();
+      s2.wfEdgeSel = null;
+      saveUi();
+      store.deleteWfEdge(wf.id, id);
+      ui.toast("已删除连线", "info");
+    });
   }
 
   function toggleLinkMode(wf) {

@@ -656,9 +656,11 @@
   function askDelete(it) {
     if (!canWrite()) { ui.toast("只读模式下无法删除素材", "warn"); return; }
     if (!it) return;
+    var serverItem = isServer() && /^\/uploads\//.test(String(it.url || ""));
     ui.confirm({
       title: "删除素材",
-      message: "确认删除「" + (it.title || "未命名素材") + "」？删除后不可恢复，本地缓存的文件也会一并移除。",
+      message: "确认删除「" + (it.title || "未命名素材") + "」？" +
+        (serverItem ? "记录会从数据库删除，服务端 uploads/ 里的文件也会一并删除。" : "删除后不可恢复，本地缓存的文件也会一并移除。"),
       okText: "删除",
       danger: true
     }).then(function (ok) {
@@ -678,6 +680,13 @@
         ui.toast("保存失败：浏览器本地存储空间不足", "error");
       }
       ui.toast("已删除「" + (it.title || "素材") + "」", "ok");
+      if (serverItem) {
+        WS.api.mediaDelete(it.url).then(function (r) {
+          if (r && r.freed) ui.toast("已释放服务端文件空间 " + Math.max(1, Math.round(r.freed / 1024)) + " KB", "info");
+        }).catch(function (err) {
+          ui.toast("记录已删除，但服务端文件删除失败：" + (err && err.message ? err.message : err), "warn");
+        });
+      }
     });
   }
 

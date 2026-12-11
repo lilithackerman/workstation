@@ -139,6 +139,15 @@
     articleUpdate: function (slug, data) {
       return request("PUT", "/api/articles/" + encodeURIComponent(slug), data || {});
     },
+    mediaDelete: function (url) {
+      return request("DELETE", "/api/media?url=" + encodeURIComponent(url || ""));
+    },
+    mediaCleanup: function () {
+      return request("POST", "/api/media/cleanup");
+    },
+    planDocsPurge: function (planId) {
+      return request("DELETE", "/api/plans/" + encodeURIComponent(planId) + "/docs-dir");
+    },
     articleDelete: function (slug) {
       return request("DELETE", "/api/articles/" + encodeURIComponent(slug));
     },
